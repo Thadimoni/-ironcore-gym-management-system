@@ -349,7 +349,7 @@ try {
         $pdo->rollBack();
     }
 
-    error_log($e->getMessage());
+   error_log((string) $e);
 
     // A parallel request already created this member's pending subscription.
     if ($e instanceof PDOException && $e->getCode() === '23505') {
