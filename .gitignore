@@ -1,0 +1,34 @@
+# ==========================================
+# IRONCORE - Git Ignore
+# ==========================================
+
+# Private application configuration
+/config.local.php
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Composer dependencies
+/vendor/
+
+# Database backups
+ironcore_backup.dump
+ironcore_database.sql
+
+# Old development backups
+/session-backup/
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+
+# Database schema
+!/database/ironcore_schema.sql
