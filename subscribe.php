@@ -45,6 +45,7 @@ try {
 
     // Start a database transaction.
     $pdo->beginTransaction();
+    error_log('SUBSCRIBE DEBUG: Transaction started');
 
     // Confirm that the selected plan exists and is active.
     $stmt = $pdo->prepare("
@@ -61,6 +62,7 @@ try {
     $stmt->execute([
         ':plan_id' => $planId
     ]);
+    error_log('SUBSCRIBE DEBUG: Plan query executed');
 
     $plan = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -79,7 +81,9 @@ try {
           AND end_date < CURRENT_DATE
         RETURNING id
     ");
+    error_log('SUBSCRIBE DEBUG: About to expire old subscriptions');
     $expire->execute([':user_id' => $userId]);
+    error_log('SUBSCRIBE DEBUG: Expiry query executed');
 
     foreach ($expire->fetchAll(PDO::FETCH_COLUMN) as $expiredId) {
         $pdo->prepare("
