@@ -7,7 +7,8 @@ try {
     $pdo = new PDO(
         "pgsql:host=" . DB_HOST .
         ";port=" . DB_PORT .
-        ";dbname=" . DB_NAME,
+        ";dbname=" . DB_NAME .
+        ";sslmode=" . DB_SSLMODE,
         DB_USERNAME,
         DB_PASSWORD,
         [

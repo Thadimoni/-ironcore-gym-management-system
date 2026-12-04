@@ -29,6 +29,11 @@ if (!defined('DB_USERNAME')) {
 if (!defined('DB_PASSWORD')) {
     define('DB_PASSWORD', getenv('DB_PASSWORD') ?: '');
 }
+
+if (!defined('DB_SSLMODE')) {
+    define('DB_SSLMODE', getenv('DB_SSLMODE') ?: 'prefer');
+}
+
 if (!defined('APP_BASE_URL')) {
     define('APP_BASE_URL', getenv('APP_BASE_URL') ?: 'http://localhost/Ironcore');
 }
