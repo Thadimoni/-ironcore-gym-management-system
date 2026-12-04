@@ -150,6 +150,16 @@ http://localhost/IRONCORE/
 
 Ensure the PostgreSQL service and Apache server are running.
 
+### Docker Deployment
+
+The Docker image reads database settings from `DB_HOST`, `DB_PORT`, `DB_NAME`,
+`DB_USERNAME`, and `DB_PASSWORD`. Set `APP_BASE_URL` to the public site URL.
+Optional SMTP settings use `SMTP_HOST`, `SMTP_PORT`, `SMTP_ENCRYPTION`,
+`SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, and `SMTP_FROM_NAME`.
+Demo payments remain disabled unless `DEMO_PAYMENTS` is explicitly set to
+`true`. Keep secrets in deployment environment variables; local configuration
+and Composer dependencies are excluded from the Docker build context.
+
 ## Payment Information
 
 IRONCORE currently includes a demo payment processing flow for development and testing.

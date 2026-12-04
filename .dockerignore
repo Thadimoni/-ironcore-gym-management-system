@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+config.local.php
+vendor/
+*.log
+*.tmp
+*.bak
+*.sql
+*.dump
+session-backup/
