@@ -48,21 +48,28 @@ try {
     error_log('SUBSCRIBE DEBUG: Transaction started');
 
     // Confirm that the selected plan exists and is active.
-    $stmt = $pdo->prepare("
-        SELECT
-            id,
-            plan_name,
-            price,
-            duration_days
-        FROM membership_plans
-        WHERE id = :plan_id
-        AND is_active = TRUE
-    ");
+    try {
+        $stmt = $pdo->prepare("
+            SELECT
+                id,
+                plan_name,
+                price,
+                duration_days
+            FROM membership_plans
+            WHERE id = :plan_id
+            AND is_active = TRUE
+        ");
 
-    $stmt->execute([
-        ':plan_id' => $planId
-    ]);
-    error_log('SUBSCRIBE DEBUG: Plan query executed');
+        $stmt->execute([
+            ':plan_id' => $planId
+        ]);
+
+        error_log('SUBSCRIBE DEBUG: Plan query executed');
+
+    } catch (PDOException $e) {
+        error_log('SUBSCRIBE PLAN QUERY ERROR: ' . $e->getMessage());
+        throw $e;
+    }
 
     $plan = $stmt->fetch(PDO::FETCH_ASSOC);
 
