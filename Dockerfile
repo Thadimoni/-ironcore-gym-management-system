@@ -2,9 +2,12 @@
 # Use PHP with Apache
 FROM php:8.3-apache
 
-# Install PostgreSQL support and enable Apache modules
-RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev \
-    && docker-php-ext-install pdo_pgsql \
+# Install PostgreSQL and ZIP dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev \
+    libzip-dev \
+    unzip \
+    && docker-php-ext-install pdo_pgsql zip \
     && a2enmod headers rewrite \
     && sed -ri 's!AllowOverride None!AllowOverride All!g' /etc/apache2/apache2.conf \
     && rm -rf /var/lib/apt/lists/*
