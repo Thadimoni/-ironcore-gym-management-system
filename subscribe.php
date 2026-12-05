@@ -42,19 +42,6 @@ if (!$planId || $planId < 1) {
 }
 
 try {
-
-    // Start a database transaction.
-    $pdo->beginTransaction();
-    error_log('SUBSCRIBE DEBUG: Transaction started');
-
-try {
-    $pdo->query("SELECT 1");
-    error_log('SUBSCRIBE DEBUG: SELECT 1 succeeded');
-} catch (PDOException $e) {
-    error_log('SUBSCRIBE TEST ERROR: ' . $e->getMessage());
-    throw $e;
-}
-
     // Confirm that the selected plan exists and is active.
     try {
         $stmt = $pdo->prepare("
@@ -65,7 +52,7 @@ try {
                 duration_days
             FROM membership_plans
             WHERE id = :plan_id
-            AND is_active = TRUE
+              AND is_active = TRUE
         ");
 
         error_log('SUBSCRIBE DEBUG: Plan statement prepared successfully. Plan ID: ' . $planId);
@@ -75,7 +62,6 @@ try {
         ]);
 
         error_log('SUBSCRIBE DEBUG: Plan statement executed successfully.');
-
     } catch (PDOException $e) {
         error_log('SUBSCRIBE PLAN QUERY ERROR: ' . $e->getMessage());
         throw $e;
@@ -87,6 +73,9 @@ try {
         throw new Exception("This membership plan is unavailable.");
     }
 
+    // Start the transaction after confirming the plan is available.
+    $pdo->beginTransaction();
+    error_log('SUBSCRIBE DEBUG: Transaction started successfully.');
 
     // Expire stale pending subscriptions (never paid, term already over)
     // and void their waiting payments, so they cannot block a new selection.
