@@ -47,6 +47,14 @@ try {
     $pdo->beginTransaction();
     error_log('SUBSCRIBE DEBUG: Transaction started');
 
+try {
+    $pdo->query("SELECT 1");
+    error_log('SUBSCRIBE DEBUG: SELECT 1 succeeded');
+} catch (PDOException $e) {
+    error_log('SUBSCRIBE TEST ERROR: ' . $e->getMessage());
+    throw $e;
+}
+
     // Confirm that the selected plan exists and is active.
     try {
         $stmt = $pdo->prepare("
