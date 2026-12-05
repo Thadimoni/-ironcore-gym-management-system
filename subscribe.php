@@ -68,11 +68,13 @@ try {
             AND is_active = TRUE
         ");
 
+        error_log('SUBSCRIBE DEBUG: Plan statement prepared successfully. Plan ID: ' . $planId);
+
         $stmt->execute([
             ':plan_id' => $planId
         ]);
 
-        error_log('SUBSCRIBE DEBUG: Plan query executed');
+        error_log('SUBSCRIBE DEBUG: Plan statement executed successfully.');
 
     } catch (PDOException $e) {
         error_log('SUBSCRIBE PLAN QUERY ERROR: ' . $e->getMessage());
