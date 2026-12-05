@@ -62,8 +62,48 @@ CREATE INDEX IF NOT EXISTS idx_password_reset_attempts_lookup
 UPDATE subscriptions SET status = 'expired'
 WHERE status = 'pending' AND end_date < CURRENT_DATE;
 
+-- Keep the latest pending subscription per member and close older duplicates.
+-- Preserve their records while failing any payment still awaiting processing.
+WITH ranked_pending AS (
+    SELECT
+        id,
+        ROW_NUMBER() OVER (
+            PARTITION BY user_id
+            ORDER BY created_at DESC NULLS LAST, id DESC
+        ) AS position
+    FROM subscriptions
+    WHERE status = 'pending'
+),
+duplicate_pending AS (
+    SELECT id
+    FROM ranked_pending
+    WHERE position > 1
+)
+UPDATE payments
+SET status = 'failed'
+WHERE status = 'pending'
+  AND subscription_id IN (SELECT id FROM duplicate_pending);
+
+WITH ranked_pending AS (
+    SELECT
+        id,
+        ROW_NUMBER() OVER (
+            PARTITION BY user_id
+            ORDER BY created_at DESC NULLS LAST, id DESC
+        ) AS position
+    FROM subscriptions
+    WHERE status = 'pending'
+)
+UPDATE subscriptions
+SET status = 'cancelled',
+    payment_status = 'failed'
+WHERE id IN (
+    SELECT id
+    FROM ranked_pending
+    WHERE position > 1
+);
+
 -- One pending subscription per member (stops double-submit duplicates).
--- If this fails, you have duplicate pending rows: cancel the extras first.
 CREATE UNIQUE INDEX IF NOT EXISTS unique_pending_subscription
     ON subscriptions (user_id) WHERE status = 'pending';
 

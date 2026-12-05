@@ -254,11 +254,14 @@ CREATE TABLE public.payments (
     amount numeric(12,2) NOT NULL,
     currency character varying(3) DEFAULT 'NGN'::character varying NOT NULL,
     payment_method character varying(30) DEFAULT 'paystack'::character varying,
+    payment_type character varying(20) DEFAULT 'subscription'::character varying NOT NULL,
+    target_plan_id bigint,
     transaction_reference character varying(150),
     status character varying(20) DEFAULT 'pending'::character varying NOT NULL,
     paid_at timestamp without time zone,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT payments_amount_check CHECK ((amount >= (0)::numeric)),
+    CONSTRAINT payments_payment_type_check CHECK (((payment_type)::text = ANY ((ARRAY['subscription'::character varying, 'upgrade'::character varying])::text[]))),
     CONSTRAINT payments_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'successful'::character varying, 'failed'::character varying, 'refunded'::character varying])::text[])))
 );
 
@@ -586,6 +589,13 @@ ALTER TABLE ONLY public.payments
 
 ALTER TABLE ONLY public.payments
     ADD CONSTRAINT payments_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES public.membership_plans(id) ON DELETE RESTRICT;
+
+--
+-- Name: payments payments_target_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.payments
+    ADD CONSTRAINT payments_target_plan_id_fkey FOREIGN KEY (target_plan_id) REFERENCES public.membership_plans(id) ON DELETE RESTRICT;
 
 
 --

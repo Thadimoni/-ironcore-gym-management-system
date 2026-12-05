@@ -5,8 +5,10 @@ Copy these files over your project (same paths). Nothing here touches CSS.
 ## You still need to do by hand
 1. DELETE from the web root: `session-backup/`, `test.php`, `test_connection.php`, `test_db_values.php`,
    `ironcore_database.sql`, `ironcore_schema.sql` (re-export a fresh plain-text schema and keep it outside the web root).
-2. Run `migrations/001_sync_schema.sql` on your database (adds session_version, payment_type, target_plan_id,
-   login_attempts, password_reset_attempts, unique pending-subscription index).
+2. Run `migrations/001_sync_schema.sql` on your deployed database (adds session_version, payment_type,
+   target_plan_id, login_attempts, password_reset_attempts, and the unique pending-subscription index).
+   The migration keeps each member's latest pending subscription and marks older duplicates cancelled,
+   failing any associated pending payments so the index can be created safely.
 3. Add to your real `config.local.php` (see `config.local.example.php`):
    `define('DEMO_PAYMENTS', true);` locally, and `APP_BASE_URL` for production.
    Without DEMO_PAYMENTS the payment pages return 403 (this is the safe default).
