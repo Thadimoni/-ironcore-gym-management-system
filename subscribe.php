@@ -120,6 +120,7 @@ try {
     $check->execute([
         ':user_id' => $userId
     ]);
+    error_log('SUBSCRIBE DEBUG: Existing subscription query executed successfully.');
 
     $existing = $check->fetch(PDO::FETCH_ASSOC);
 
@@ -139,16 +140,28 @@ try {
             $today = new DateTimeImmutable('today');
             $newEnd = $today->modify('+' . (int) $plan['duration_days'] . ' days');
 
-            $pdo->prepare("
-                UPDATE subscriptions
-                SET plan_id = :plan_id, start_date = :start_date, end_date = :end_date
-                WHERE id = :id
-            ")->execute([
-                ':plan_id' => $planId,
-                ':start_date' => $today->format('Y-m-d'),
-                ':end_date' => $newEnd->format('Y-m-d'),
-                ':id' => $subscriptionId
-            ]);
+            try {
+                $updateSubscription = $pdo->prepare("
+                    UPDATE subscriptions
+                    SET plan_id = :plan_id,
+                        start_date = :start_date,
+                        end_date = :end_date
+                    WHERE id = :id
+                ");
+
+                $updateSubscription->execute([
+                    ':plan_id' => $planId,
+                    ':start_date' => $today->format('Y-m-d'),
+                    ':end_date' => $newEnd->format('Y-m-d'),
+                    ':id' => $subscriptionId
+                ]);
+
+                error_log('SUBSCRIBE DEBUG: Subscription update executed successfully.');
+
+            } catch (PDOException $e) {
+                error_log('SUBSCRIBE SUBSCRIPTION UPDATE ERROR: ' . $e->getMessage());
+                throw $e;
+            }
 
             $switchPayment = $pdo->prepare("
                 UPDATE payments
