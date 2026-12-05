@@ -11,6 +11,18 @@ ALTER TABLE payments
     ADD COLUMN IF NOT EXISTS payment_type varchar(20) NOT NULL DEFAULT 'subscription',
     ADD COLUMN IF NOT EXISTS target_plan_id bigint REFERENCES membership_plans(id) ON DELETE RESTRICT;
 
+    -- Ensure payment_type matches the current application logic.
+        UPDATE payments
+        SET payment_type = 'subscription'
+        WHERE payment_type IS NULL
+        OR payment_type = 'membership';
+
+        ALTER TABLE payments
+            ALTER COLUMN payment_type SET DEFAULT 'subscription';
+
+        ALTER TABLE payments
+            ALTER COLUMN payment_type SET NOT NULL;
+
 UPDATE payments p
 SET plan_id = s.plan_id
 FROM subscriptions s
